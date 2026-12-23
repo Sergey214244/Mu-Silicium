@@ -46,21 +46,4 @@ do case "${TARGET_BUILD_MODE^^}" in
 done
 
 # Parse Active Devices from Status.md
-ACTIVE_DEVICES=$(grep -A 2 "\*\*State:\*\* Active" Status.md | grep "\*\*Codename:\*\*" | sed 's/.*\*\*Codename:\*\* //; s/<[^>]*>//g')
-
-# Build UEFI Images
-for TARGET_DEVICE in $ACTIVE_DEVICES; do
-	# Get Number of Models
-	TARGET_NUMBER_OF_MODELS=$(grep -A 5 "\*\*Codename:\*\* $TARGET_DEVICE" Status.md | grep "\*\*Models:\*\*" | sed 's/.*\*\*Models:\*\* //; s/<[^>]*>//g')
-
-	# Verify Model
-	TARGET_NUMBER_OF_MODELS=${TARGET_NUMBER_OF_MODELS:-1}
-
-	# Build each Device Model
-	for ((TARGET_MODEL = 0; TARGET_MODEL < $TARGET_NUMBER_OF_MODELS; TARGET_MODEL++)); do
-		if [[ $TARGET_ENABLE_SECUREBOOT == 1 ]]
-		then ./build_uefi.py -d $TARGET_DEVICE -r $TARGET_BUILD_MODE -c -s -m $TARGET_MODEL || exit $?
-		else ./build_uefi.py -d $TARGET_DEVICE -r $TARGET_BUILD_MODE -c -m $TARGET_MODEL || exit $?
-		fi
-	done
-done
+./build_uefi.py -d lime -r RELEASE -c || exit $?
